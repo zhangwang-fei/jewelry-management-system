@@ -1,0 +1,48 @@
+:root {
+  /* Background */
+  --bg-deepest: #060d1a;
+  --bg-primary: #0a1628;
+  --bg-secondary: #111d33;
+  --bg-elevated: #162238;
+  --bg-input: #1a2744;
+
+  /* Gold accent */
+  --gold: #c9a96e;
+  --gold-light: #d4af37;
+  --gold-pale: #e8d5a3;
+  --gold-bg: rgba(201, 169, 110, 0.10);
+  --gold-border: rgba(201, 169, 110, 0.20);
+
+  /* Text */
+  --text-primary: #e8e6e3;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+
+  /* Semantic */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+
+  /* Category colors */
+  --cat-people: #3b82f6;
+  --cat-goods: #8b5cf6;
+  --cat-place: #14b8a6;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-card: rgba(255, 255, 255, 0.08);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  /* Transitions */
+  --tr: 0.2s ease;
+}

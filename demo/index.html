@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>珠宝通 · 珠宝零售连锁门店主动式管理系统</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ============================================================
+   CSS DESIGN SYSTEM - 珠宝通管理系统
+   ============================================================ */
+:root {
+  /* BG */
+  --bg-deepest: #060d1a;
+  --bg-primary: #0a1628;
+  --bg-secondary: #111d33;
+  --bg-elevated: #162238;
+  --bg-input: #1a2744;
+  /* Gold */
+  --gold: #c9a96e;
+  --gold-light: #d4af37;
+  --gold-pale: #e8d5a3;
+  --gold-bg: rgba(201,169,110,0.10);
+  --gold-border: rgba(201,169,110,0.20);
+  /* Text */
+  --text-primary: #e8e6e3;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  /* Semantic */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  /* Category */
+  --cat-people: #3b82f6;
+  --cat-goods: #8b5cf6;
+  --cat-place: #14b8a6;
+  /* Border */
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-card: rgba(255,255,255,0.08);
+  /* Spacing */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  /* Shadow */
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+  /* Transition */
+  --tr: 0.2s ease;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size:13px; color:var(--text-primary); background:var(--bg-deepest);
+  display:flex;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:rgba(255,255,255,0.2); }
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  width:240px; min-width:240px; height:100vh;
+  background:var(--bg-deepest);
+  border-right:1px solid var(--border-subtle);
+  display:flex; flex-direction:column;
+  z-index:10; user-select:none;
+}
+.sidebar-logo {
+  padding:20px 20px 24px;
+  display:flex; align-items:center; gap:12px;
+  border-bottom:1px solid var(--border-subtle);
+}
+.sidebar-logo .diamond { flex-shrink:0; }
+.sidebar-logo .title { font-size:15px; font-weight:700; color:var(--gold); letter-spacing:1px; }
+.sidebar-logo .sub { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.sidebar-nav { flex:1; padding:12px 0; overflow-y:auto; }
+.sidebar-nav .nav-section { padding:4px 20px; font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-top:12px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 20px; margin:2px 10px; border-radius:var(--radius);
+  cursor:pointer; transition:var(--tr); color:var(--text-secondary);
+  font-size:13px; position:relative; border-left:3px solid transparent;
+}
+.nav-item:hover { background:var(--bg-secondary); color:var(--text-primary); }
+.nav-item.active { background:var(--gold-bg); color:var(--gold); border-left-color:var(--gold); }
+.nav-item .icon { width:18px; text-align:center; font-size:14px; }
+.nav-item .badge-count { margin-left:auto; background:var(--danger); color:#fff; font-size:10px; padding:2px 6px; border-radius:10px; min-width:18px; text-align:center; }
+.nav-item .badge-count.warn { background:var(--warning); }
+.sidebar-footer {
+  padding:12px 20px; border-top:1px solid var(--border-subtle);
+  font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:8px;
+}
+.sidebar-footer .dot { width:6px; height:6px; border-radius:50%; background:var(--success); box-shadow:0 0 6px var(--success); }
+
+/* ============================================================
+   MAIN AREA
+   ============================================================ */
+.main { flex:1; display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+.topbar {
+  height:60px; min-height:60px; background:var(--bg-primary);
+  border-bottom:1px solid var(--border-subtle);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px; z-index:5;
+}
+.topbar .breadcrumb { font-size:14px; color:var(--text-secondary); }
+.topbar .breadcrumb span { color:var(--gold); }
+.topbar .store-selector {
+  background:var(--bg-elevated); border:1px solid var(--border-card);
+  color:var(--text-primary); padding:6px 14px; border-radius:var(--radius);
+  font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px;
+}
+.topbar-right { display:flex; align-items:center; gap:20px; }
+.topbar .notif-btn { position:relative; cursor:pointer; font-size:18px; color:var(--text-secondary); transition:var(--tr); }
+.topbar .notif-btn:hover { color:var(--gold); }
+.topbar .notif-btn .dot { position:absolute; top:0; right:0; width:8px; height:8px; background:var(--danger); border-radius:50%; }
+.topbar .user { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.topbar .user .avatar { width:32px; height:32px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--bg-deepest); }
+
+/* Content */
+.content { flex:1; overflow-y:auto; padding:24px; position:relative; }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background:var(--bg-secondary); border:1px solid var(--border-card);
+  border-radius:var(--radius-lg); padding:20px; transition:var(--tr);
+}
+.card:hover { border-color:var(--border-subtle); }
+.card-gold { border-color:var(--gold-border); }
+.card-gold:hover { border-color:var(--gold); box-shadow:0 0 20px rgba(201,169,110,0.08); }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 16px; border-radius:var(--radius); font-size:13px;
+  cursor:pointer; border:none; transition:var(--tr); font-family:inherit;
+}
+.btn-gold { background:linear-gradient(135deg,var(--gold) 0%,var(--gold-light) 100%); color:#0a0f1a; font-weight:600; }
+.btn-gold:hover { box-shadow:0 4px 16px rgba(201,169,110,0.35); transform:translateY(-1px); }
+.btn-outline { background:transparent; border:1px solid var(--gold-border); color:var(--gold); }
+.btn-outline:hover { background:var(--gold-bg); border-color:var(--gold); }
+.btn-sm { padding:5px 12px; font-size:12px; }
+.btn-xs { padding:3px 8px; font-size:11px; border-radius:4px; }
+.btn-danger { background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:var(--danger); }
+.btn-danger:hover { background:rgba(239,68,68,0.25); }
+.btn-success { background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:var(--success); }
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:3px 10px; border-radius:20px; font-size:11px; font-weight:500;
+}
+.badge-success { background:rgba(16,185,129,0.15); color:var(--success); }
+.badge-warning { background:rgba(245,158,11,0.15); color:var(--warning); }
+.badge-danger { background:rgba(239,68,68,0.15); color:var(--danger); }
+.badge-info { background:rgba(59,130,246,0.15); color:var(--info); }
+.badge-gold { background:var(--gold-bg); color:var(--gold); }
+.badge-people { background:rgba(59,130,246,0.15); color:var(--cat-people); }
+.badge-goods { background:rgba(139,92,246,0.15); color:var(--cat-goods); }
+.badge-place { background:rgba(20,184,166,0.15); color:var(--cat-place); }
+.badge-count { background:var(--bg-input); color:var(--text-secondary); padding:2px 7px; border-radius:10px; font-size:10px; }
+
+/* ============================================================
+   STATUS DOTS
+   ============================================================ */
+.dot-success { color:var(--success); }
+.dot-warning { color:var(--warning); }
+.dot-danger { color:var(--danger); }
+.dot-pulse { animation:pulse 2s infinite; }
+@keyframes pulse {
+  0%, 100% { opacity:1; }
+  50% { opacity:0.4; }
+}
+
+/* ============================================================
+   TAB PANELS
+   ============================================================ */
+.tab-panel { display:none; animation:fadeIn 0.25s ease; }
+.tab-panel.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ============================================================
+   GRID HELPERS
+   ============================================================ */
+.row { display:flex; gap:16px; margin-bottom:16px; }
+.row-wrap { flex-wrap:wrap; }
+.col-2 { flex:2; }
+.col-3 { flex:3; }
+.col { flex:1; }
+.gap-xs { gap:8px; }
+.gap-lg { gap:24px; }
+
+/* ============================================================
+   KPI CARDS
+   ============================================================ */
+.kpi-card {
+  background:var(--bg-secondary); border:1px solid var(--border-card);
+  border-radius:var(--radius-lg); padding:20px; cursor:pointer;
+  transition:var(--tr); flex:1; min-width:200px;
+}
+.kpi-card:hover { border-color:var(--gold-border); transform:translateY(-2px); box-shadow:0 6px 24px rgba(0,0,0,0.3); }
+.kpi-card .kpi-label { font-size:12px; color:var(--text-muted); margin-bottom:8px; }
+.kpi-card .kpi-value { font-size:32px; font-weight:700; color:var(--gold); line-height:1; }
+.kpi-card .kpi-sub { font-size:11px; color:var(--text-secondary); margin-top:6px; }
+
+/* ============================================================
+   PROGRESS RING
+   ============================================================ */
+.ring-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.ring-wrap svg { transform:rotate(-90deg); }
+.ring-wrap .ring-text { position:absolute; font-size:18px; font-weight:700; color:var(--gold); }
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+thead th { text-align:left; padding:10px 14px; background:var(--bg-input); color:var(--text-muted); font-weight:500; font-size:11px; border-bottom:1px solid var(--border-card); white-space:nowrap; }
+tbody td { padding:10px 14px; border-bottom:1px solid var(--border-subtle); color:var(--text-secondary); white-space:nowrap; }
+tbody tr { transition:var(--tr); cursor:pointer; }
+tbody tr:hover { background:var(--bg-elevated); color:var(--text-primary); }
+tbody tr.row-gold { background:var(--gold-bg); }
+tbody tr.row-gold td { color:var(--gold); }
+
+/* ============================================================
+   FILTER CHIPS
+   ============================================================ */
+.chip-bar { display:flex; gap:6px; flex-wrap:wrap; }
+.chip {
+  padding:6px 14px; border-radius:20px; font-size:12px; cursor:pointer;
+  background:var(--bg-input); color:var(--text-secondary);
+  border:1px solid transparent; transition:var(--tr); white-space:nowrap;
+}
+.chip:hover { border-color:var(--gold-border); color:var(--text-primary); }
+.chip.active { background:var(--gold-bg); border-color:var(--gold); color:var(--gold); }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px);
+  display:none; align-items:center; justify-content:center; z-index:100;
+}
+.modal-overlay.show { display:flex; }
+.modal {
+  background:var(--bg-elevated); border:1px solid var(--border-card);
+  border-radius:var(--radius-xl); padding:28px; max-width:520px; width:90%;
+  box-shadow:var(--shadow-lg); animation:scaleIn 0.2s ease;
+}
+@keyframes scaleIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+.modal h3 { font-size:16px; margin-bottom:16px; color:var(--gold); }
+.modal .form-group { margin-bottom:14px; }
+.modal label { display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.modal input, .modal textarea, .modal select {
+  width:100%; padding:8px 12px; background:var(--bg-input); border:1px solid var(--border-card);
+  border-radius:var(--radius); color:var(--text-primary); font-size:13px; font-family:inherit;
+  resize:vertical;
+}
+.modal .btn-row { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-container { position:fixed; bottom:24px; right:24px; z-index:200; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  background:var(--bg-elevated); border:1px solid var(--border-card);
+  padding:12px 20px; border-radius:var(--radius); font-size:13px;
+  color:var(--text-primary); box-shadow:var(--shadow-lg);
+  animation:slideIn 0.3s ease; min-width:240px;
+}
+.toast.success { border-left:3px solid var(--success); }
+.toast.error { border-left:3px solid var(--danger); }
+.toast.info { border-left:3px solid var(--info); }
+@keyframes slideIn { from { opacity:0; transform:translateX(80px); } to { opacity:1; transform:translateX(0); } }
+
+/* ============================================================
+   COUNTDOWN
+   ============================================================ */
+.countdown { font-variant-numeric:tabular-nums; font-weight:600; }
+.countdown.green { color:var(--success); }
+.countdown.orange { color:var(--warning); }
+.countdown.red { color:var(--danger); animation:pulse 1s infinite; }
+
+/* ============================================================
+   TASK CARD
+   ============================================================ */
+.task-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+.task-card {
+  background:var(--bg-secondary); border:1px solid var(--border-card);
+  border-radius:var(--radius-lg); padding:16px; cursor:pointer; transition:var(--tr);
+}
+.task-card:hover { border-color:var(--gold-border); }
+.task-card .task-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.task-card .task-title { font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:6px; }
+.task-card .task-meta { display:flex; align-items:center; gap:12px; font-size:11px; color:var(--text-muted); margin-bottom:8px; }
+.task-card .task-actions { display:flex; gap:6px; margin-top:10px; }
+.task-card.overdue { border-color:rgba(239,68,68,0.3); }
+.task-card.completed { opacity:0.7; }
+
+/* ============================================================
+   EMPLOYEE CARD
+   ============================================================ */
+.emp-row { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; }
+.emp-card {
+  flex-shrink:0; width:260px; background:var(--bg-secondary); border:1px solid var(--border-card);
+  border-radius:var(--radius-lg); padding:16px; cursor:pointer; transition:var(--tr);
+}
+.emp-card:hover, .emp-card.selected { border-color:var(--gold); box-shadow:0 0 20px rgba(201,169,110,0.1); }
+.emp-card .emp-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.emp-avatar {
+  width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:15px; color:#fff;
+}
+.emp-card .emp-kpis { display:flex; gap:16px; font-size:11px; }
+.emp-card .emp-kpis .kv { text-align:center; }
+.emp-card .emp-kpis .kv .v { font-weight:600; color:var(--gold); font-size:13px; }
+.emp-card .emp-kpis .kv .l { color:var(--text-muted); margin-top:2px; }
+
+/* ============================================================
+   AI CHAT
+   ============================================================ */
+.chat-panel { display:flex; flex-direction:column; height:600px; }
+.chat-msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.chat-msg { max-width:85%; padding:10px 14px; border-radius:var(--radius); font-size:13px; line-height:1.5; }
+.chat-msg.ai { align-self:flex-start; background:var(--bg-input); color:var(--text-primary); }
+.chat-msg.user { align-self:flex-end; background:var(--gold-bg); color:var(--gold); border:1px solid var(--gold-border); }
+.chat-msg .typing { display:inline-block; width:6px; height:6px; background:var(--gold); border-radius:50%; animation:typeBounce 1s infinite; }
+.chat-msg .typing:nth-child(2) { animation-delay:0.15s; }
+.chat-msg .typing:nth-child(3) { animation-delay:0.3s; }
+@keyframes typeBounce { 0%, 60%, 100% { opacity:0.3; transform:translateY(0); } 30% { opacity:1; transform:translateY(-4px); } }
+.chat-input-row { display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--border-card); }
+.chat-input-row input { flex:1; background:var(--bg-input); border:1px solid var(--border-card); border-radius:var(--radius); padding:8px 14px; color:var(--text-primary); font-size:13px; font-family:inherit; }
+.chat-chips { display:flex; gap:6px; flex-wrap:wrap; padding:8px 16px 0; }
+
+/* ============================================================
+   AI SUGGESTION CARDS
+   ============================================================ */
+.ai-card {
+  background:var(--bg-secondary); border:1px solid var(--border-card);
+  border-radius:var(--radius-lg); padding:18px; transition:var(--tr);
+}
+.ai-card:hover { border-color:var(--gold-border); }
+.ai-card .ai-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.ai-card .ai-confidence { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); }
+.ai-card .ai-rec { font-size:12px; color:var(--text-secondary); line-height:1.6; margin-bottom:8px; }
+.ai-card .ai-impact { font-size:11px; color:var(--gold); margin-bottom:10px; }
+
+/* ============================================================
+   SCENE ZONE MAP
+   ============================================================ */
+.zone-map { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.zone-map .zone {
+  background:var(--bg-input); border:1px solid var(--border-card); border-radius:var(--radius);
+  padding:14px; text-align:center; cursor:pointer; transition:var(--tr);
+}
+.zone-map .zone:hover { border-color:var(--gold-border); }
+.zone-map .zone.compliant { border-left:3px solid var(--success); }
+.zone-map .zone.non-compliant { border-left:3px solid var(--danger); }
+.zone-map .zone .zone-name { font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:4px; }
+.zone-map .zone .zone-status { font-size:11px; }
+
+/* ============================================================
+   HERO SCORE
+   ============================================================ */
+.hero-score { text-align:center; padding:32px 24px; }
+.hero-score .giant-num { font-size:72px; font-weight:800; background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1; }
+.hero-score .grade-badge { display:inline-block; background:var(--gold-bg); border:2px solid var(--gold); color:var(--gold); padding:6px 20px; border-radius:20px; font-size:18px; font-weight:700; margin-top:8px; }
+.hero-score .rank-info { font-size:14px; color:var(--text-secondary); margin-top:8px; }
+
+/* ============================================================
+   SEARCH / FILTER BAR
+   ============================================================ */
+.filter-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:16px 20px; background:var(--bg-secondary); border-radius:var(--radius-lg);
+  margin-bottom:16px; border:1px solid var(--border-card);
+}
+
+/* Chart containers - MUST have fixed height to prevent Chart.js infinite growth */
+.chart-box { position:relative; height:180px; overflow:hidden; }
+.chart-box-lg { position:relative; height:260px; overflow:hidden; }
+.chart-box-sm { position:relative; height:200px; overflow:hidden; }
+.chart-box-340 { position:relative; height:340px; overflow:hidden; }
+.chart-box canvas, .chart-box-lg canvas, .chart-box-sm canvas, .chart-box-340 canvas {
+  display:block; width:100% !important; height:100% !important;
+}
+
+/* Progress Bar */
+.progress-bar { height:6px; background:var(--bg-input); border-radius:3px; overflow:hidden; }
+.progress-bar .fill { height:100%; border-radius:3px; transition:width 0.6s ease; }
+.progress-bar .fill.gold { background:linear-gradient(90deg,var(--gold),var(--gold-light)); }
+.progress-bar .fill.green { background:var(--success); }
+.progress-bar .fill.orange { background:var(--warning); }
+
+/* Section title */
+.section-title { font-size:15px; font-weight:600; color:var(--text-primary); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.section-title .diamond-bullet { width:8px; height:8px; background:var(--gold); transform:rotate(45deg); }
+
+/* Accordion */
+.accordion-item { border:1px solid var(--border-card); border-radius:var(--radius); margin-bottom:8px; overflow:hidden; }
+.accordion-header { padding:12px 16px; background:var(--bg-secondary); cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:var(--tr); }
+.accordion-header:hover { background:var(--bg-elevated); }
+.accordion-body { padding:0 16px; max-height:0; overflow:hidden; transition:max-height 0.3s ease; background:var(--bg-input); }
+.accordion-body.open { max-height:200px; padding:12px 16px; }
+
+/* ============================================================
+   RESPONSIVE FALLBACKS
+   ============================================================ */
+@media (max-width:1400px) { .task-grid { grid-template-columns:repeat(2, 1fr); } }
+@media (max-width:1100px) { .row { flex-direction:column; } .task-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SIDEBAR
+     ============================================================ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <svg class="diamond" width="36" height="36" viewBox="0 0 24 24">
+      <polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="#c9a96e" stroke-width="1.5"/>
+      <polygon points="12,2 12,22 2,12" fill="rgba(201,169,110,0.2)"/>
+    </svg>
+    <div>
+      <div class="title">珠 宝 通</div>
+      <div class="sub">中国黄金 · 周六福 · 老庙黄金 · 张万福 · 金六福</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">核心功能</div>
+    <div class="nav-item active" data-tab="dashboard"><span class="icon">📊</span>首页概览</div>
+    <div class="nav-item" data-tab="tasks"><span class="icon">📋</span>主动任务中心<span class="badge-count">8</span></div>
+    <div class="nav-item" data-tab="people"><span class="icon">👥</span>人效管理</div>
+    <div class="nav-item" data-tab="goods"><span class="icon">💎</span>货品管理<span class="badge-count warn">18</span></div>
+    <div class="nav-item" data-tab="scene"><span class="icon">🏪</span>场景运营</div>
+    <div class="nav-section">智能与考核</div>
+    <div class="nav-item" data-tab="ai"><span class="icon">🤖</span>AI智能辅助</div>
+    <div class="nav-item" data-tab="review"><span class="icon">📈</span>数据复盘考核</div>
+  </nav>
+  <div class="sidebar-footer"><span class="dot"></span>系统运行正常 · v2.1.0</div>
+</aside>
+
+<!-- ============================================================
+     MAIN AREA
+     ============================================================ -->
+<div class="main">
+  <header class="topbar">
+    <div class="breadcrumb">🏠 首页 / <span id="breadcrumb-current">首页概览</span></div>
+    <div class="topbar-right">
+      <div class="store-selector">🏬 <span>长沙北辰旗舰店</span> ▾</div>
+      <div class="notif-btn" onclick="App.showToast('您有3条新消息','info')">🔔<div class="dot dot-pulse"></div></div>
+      <div class="user"><div class="avatar">戴</div><span>戴先生</span></div>
+    </div>
+  </header>
+
+  <div class="content" id="content">
+
+    <!-- ========== TAB 1: DASHBOARD ========== -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="row">
+        <div class="kpi-card" onclick="App.switchTab('tasks')">
+          <div class="kpi-label">今日任务完成率</div>
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div class="ring-wrap"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5"/><circle cx="32" cy="32" r="28" fill="none" stroke="#c9a96e" stroke-width="5" stroke-dasharray="176" stroke-dashoffset="26.4" stroke-linecap="round"/></svg><div class="ring-text" id="ring-pct">85%</div></div>
+            <div><div class="kpi-value">85%</div><div class="kpi-sub">17/20 项已完成</div></div>
+          </div>
+        </div>
+        <div class="kpi-card" onclick="App.switchTab('review')">
+          <div class="kpi-label">本月门店评分</div>
+          <div class="kpi-value" id="store-score">92.6</div>
+          <div class="kpi-sub">⭐ A级 · 全连锁第1/30名</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">今日销售额</div>
+          <div class="kpi-value" id="today-sales">0</div>
+          <div class="kpi-sub" style="color:var(--success);">▲ 12.5% vs 昨日</div>
+        </div>
+        <div class="kpi-card" style="border-color:rgba(239,68,68,0.2);">
+          <div class="kpi-label">待处理预警</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="kpi-value" style="color:var(--danger);">3</div>
+            <div style="width:8px;height:8px;background:var(--danger);border-radius:50%;" class="dot-pulse"></div>
+          </div>
+          <div class="kpi-sub">2项超时 · 1项待审核</div>
+        </div>
+      </div>
+
+      <div class="row gap-lg">
+        <div class="col-3">
+          <div class="card chart-box-340"><div class="section-title"><div class="diamond-bullet"></div>7日任务完成趋势（人·货·场）</div><div style="height:280px;position:relative;"><canvas id="chart-trend"></canvas></div></div>
+        </div>
+        <div class="col">
+          <div class="card chart-box-340"><div class="section-title"><div class="diamond-bullet"></div>员工销售Top5</div><div style="height:280px;position:relative;"><canvas id="chart-staff-top"></canvas></div></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-2">
+          <div class="card"><div class="section-title"><div class="diamond-bullet"></div>最新任务提醒</div><div id="dashboard-tasks"></div></div>
+        </div>
+        <div class="col">
+          <div class="card card-gold"><div class="section-title"><div class="diamond-bullet"></div>AI管理建议</div><p style="font-size:12px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">🤖 检测到钻石区C位射灯角度偏差，建议今日调整以提升火彩展示效果</p><span class="btn btn-outline btn-sm" onclick="App.switchTab('ai')">查看详情 →</span></div>
+        </div>
+        <div class="col">
+          <div class="card"><div class="section-title"><div class="diamond-bullet"></div>快捷操作</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="btn btn-gold btn-sm" style="justify-content:center;" onclick="App.switchTab('tasks')">📋 发起任务</div>
+              <div class="btn btn-outline btn-sm" style="justify-content:center;" onclick="App.showToast('录入成功','success')">✏️ 录入数据</div>
+              <div class="btn btn-outline btn-sm" style="justify-content:center;" onclick="App.switchTab('review')">📊 查看报表</div>
+              <div class="btn btn-outline btn-sm" style="justify-content:center;" onclick="App.switchTab('ai')">🤖 AI问询</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 2: TASK CENTER ========== -->
+    <div class="tab-panel" id="tab-tasks">
+      <div class="filter-bar" style="margin-bottom:14px;">
+        <span style="font-weight:600;color:var(--text-primary);margin-right:8px;">📋 任务筛选</span>
+        <div class="chip-bar" id="task-filters">
+          <div class="chip active" data-filter="all">全部 <span class="badge-count">32</span></div>
+          <div class="chip" data-filter="daily">每日任务 <span class="badge-count">8</span></div>
+          <div class="chip" data-filter="weekly">每周任务 <span class="badge-count">9</span></div>
+          <div class="chip" data-filter="monthly">每月任务 <span class="badge-count">12</span></div>
+          <div class="chip" data-filter="quarterly">季度任务 <span class="badge-count">3</span></div>
+        </div>
+      </div>
+      <div class="row gap-xs" style="margin-bottom:14px;">
+        <div class="badge badge-info">今日待办 8</div>
+        <div class="badge badge-warning">本周待办 12</div>
+        <div class="badge badge-danger">超时 2</div>
+      </div>
+      <div class="task-grid" id="task-grid"></div>
+    </div>
+
+    <!-- ========== TAB 3: PEOPLE MGMT ========== -->
+    <div class="tab-panel" id="tab-people">
+      <div class="emp-row" id="emp-row"></div>
+      <div class="row gap-lg" style="margin-top:16px;">
+        <div class="col-3">
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div><span id="emp-detail-name">张丽</span> · 30天销售趋势</div><div style="height:180px;position:relative;overflow:hidden;"><canvas id="chart-emp-sales"></canvas></div></div>
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>6维能力雷达图</div><div style="height:260px;position:relative;overflow:hidden;"><canvas id="chart-radar"></canvas></div></div>
+          <div class="card"><div class="section-title"><div class="diamond-bullet"></div>辅导记录</div><div id="coaching-list"></div></div>
+        </div>
+        <div class="col">
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>团队业绩排名</div><div class="table-wrap"><table><thead><tr><th>排名</th><th>姓名</th><th>月销售</th><th>转化率</th><th>连带率</th><th>服务分</th></tr></thead><tbody id="ranking-table"></tbody></table></div></div>
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>等级分布</div><div style="height:200px;position:relative;overflow:hidden;"><canvas id="chart-grade"></canvas></div></div>
+          <div class="card card-gold"><div class="section-title"><div class="diamond-bullet"></div>AI辅导建议</div><p id="ai-coach-text" style="font-size:12px;color:var(--text-secondary);line-height:1.6;"></p><button class="btn btn-gold btn-sm" style="margin-top:8px;" onclick="App.generateAICoach()">生成建议</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 4: GOODS MGMT ========== -->
+    <div class="tab-panel" id="tab-goods">
+      <div class="row">
+        <div class="kpi-card"><div class="kpi-label">总SKU数</div><div class="kpi-value">1,248</div><div class="kpi-sub">在库 1,186 · 调拨中 62</div></div>
+        <div class="kpi-card"><div class="kpi-label">本月新品</div><div class="kpi-value">32</div><div class="kpi-sub">款 · 查看详情 →</div></div>
+        <div class="kpi-card" style="border-color:rgba(245,158,11,0.2);"><div class="kpi-label">滞销品预警</div><div class="kpi-value" style="color:var(--warning);">18</div><div class="kpi-sub">款 · >30天无动销</div></div>
+        <div class="kpi-card" style="border-color:rgba(239,68,68,0.2);"><div class="kpi-label">低库存预警</div><div class="kpi-value" style="color:var(--danger);">7</div><div class="kpi-sub">款 · 低于安全库存</div></div>
+        <div class="kpi-card card-gold"><div class="kpi-label">高毛利爆款</div><div class="kpi-value">12</div><div class="kpi-sub">款 · 毛利率>35%</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="section-title"><div class="diamond-bullet"></div>货品明细 <span class="chip-bar" id="goods-filters" style="margin-left:12px;"><span class="chip active" data-filter="all">全部</span><span class="chip" data-filter="黄金">黄金</span><span class="chip" data-filter="钻石">钻石</span><span class="chip" data-filter="K金">K金</span><span class="chip" data-filter="古法金">古法金</span><span class="chip" data-filter="银饰">银饰</span></span></div>
+        <div class="table-wrap"><table><thead><tr><th>货号</th><th>品名</th><th>品类</th><th>单价</th><th>库存</th><th>月销量</th><th>状态</th></tr></thead><tbody id="goods-table"></tbody></table></div>
+      </div>
+      <div class="row">
+        <div class="col"><div class="card"><div class="section-title"><div class="diamond-bullet"></div>下月新品推广计划</div><div style="display:flex;gap:20px;align-items:center;margin-bottom:10px;"><span style="font-size:11px;color:var(--text-muted);">选品→培训→陈列→推广</span><div class="progress-bar" style="flex:1;"><div class="fill gold" style="width:75%;"></div></div><span style="font-size:12px;color:var(--gold);">75%</span></div><p style="font-size:11px;color:var(--text-secondary);">已完成选品策划与员工培训，待完成陈列方案与推广物料准备</p></div></div>
+        <div class="col"><div class="card card-gold"><div class="section-title"><div class="diamond-bullet"></div>当前促销活动</div><p style="font-weight:600;color:var(--gold);margin-bottom:4px;">6月婚庆季·钻石专场</p><p style="font-size:12px;color:var(--text-secondary);line-height:1.5;">⏱ 6.1 - 6.30 · 物料已到位 · 话术培训已完成</p><div class="progress-bar" style="margin-top:8px;"><div class="fill gold" style="width:85%;"></div></div><p style="font-size:11px;color:var(--text-muted);margin-top:4px;">筹备进度 85%</p></div></div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 5: SCENE MGMT ========== -->
+    <div class="tab-panel" id="tab-scene">
+      <div class="row gap-xs" style="margin-bottom:18px;">
+        <div class="badge badge-success" style="padding:8px 16px;font-size:13px;">🌅 早巡检 ✓ 08:30 完成 · 96分</div>
+        <div class="badge badge-warning" style="padding:8px 16px;font-size:13px;">☀️ 午巡检 ⏳ 剩余 2h 15m</div>
+        <div class="badge" style="padding:8px 16px;font-size:13px;background:var(--bg-input);color:var(--text-muted);">🌙 晚巡检 ○ 待执行</div>
+        <button class="btn btn-gold btn-sm" style="margin-left:auto;" onclick="App.simulateInspection()">🔍 发起巡检</button>
+      </div>
+      <div class="row gap-lg">
+        <div class="col">
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>最新巡检结果 · AI评分 96分</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div>✅ 地面清洁 · 无灰尘杂物</div><div>✅ 展柜无指纹 · 光洁透亮</div><div>✅ 门头外立面 · 整洁规范</div><div>❌ 休息区整理 · 杂志未归位</div>
+            </div>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:8px;">整改通知已下发至当值导购</p>
+          </div>
+          <div class="card"><div class="section-title"><div class="diamond-bullet"></div>设备状态</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div>🟢 展柜灯光 · 正常</div><div>🟢 中央空调 · 24°C</div><div>🟠 监控系统 · 3号摄像头画面模糊</div><div>🟢 背景音响 · 正常</div><div>🟢 收银POS · 正常</div><div>🟢 保险柜 · 正常</div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="margin-top:10px;">🔧 设备报修</button>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>门店区域陈列</div>
+            <div class="zone-map" id="zone-map">
+              <div class="zone compliant"><div class="zone-name">💰 黄金区</div><div class="zone-status" style="color:var(--success);">✓ 合规</div></div>
+              <div class="zone compliant"><div class="zone-name">💎 钻石区</div><div class="zone-status" style="color:var(--warning);">⚠ 灯光需调整</div></div>
+              <div class="zone non-compliant"><div class="zone-name">💍 K金区</div><div class="zone-status" style="color:var(--danger);">✗ 标签脱落</div></div>
+              <div class="zone compliant"><div class="zone-name">🏺 古法金区</div><div class="zone-status" style="color:var(--success);">✓ 合规</div></div>
+              <div class="zone compliant"><div class="zone-name">✨ 银饰区</div><div class="zone-status" style="color:var(--success);">✓ 合规</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title"><div class="diamond-bullet"></div>拍照上传+AI检测</div>
+            <div id="photo-upload-area" style="border:2px dashed var(--border-card);border-radius:var(--radius-lg);padding:28px;text-align:center;cursor:pointer;transition:var(--tr);" onclick="App.simulatePhotoUpload()">
+              <div style="font-size:32px;margin-bottom:8px;">📸</div>
+              <div style="color:var(--text-muted);font-size:12px;">点击模拟上传陈列照片</div>
+              <div style="color:var(--text-muted);font-size:11px;">AI自动检测合规项</div>
+            </div>
+            <div id="photo-result" style="margin-top:10px;display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 6: AI ASSISTANT ========== -->
+    <div class="tab-panel" id="tab-ai">
+      <div class="row gap-lg">
+        <div class="col" style="max-width:440px;">
+          <div class="card chat-panel">
+            <div class="chat-chips">
+              <div class="chip" onclick="App.aiQuickAsk('今日重点任务')">今日重点任务</div>
+              <div class="chip" onclick="App.aiQuickAsk('人效异常预警')">人效异常预警</div>
+              <div class="chip" onclick="App.aiQuickAsk('货品优化建议')">货品优化建议</div>
+              <div class="chip" onclick="App.aiQuickAsk('场景检查问题')">场景检查问题</div>
+            </div>
+            <div class="chat-msgs" id="chat-msgs">
+              <div class="chat-msg ai">您好，我是珠宝通AI管理助手。基于今日门店数据，为您准备了以下管理建议。您也可以直接提问。</div>
+            </div>
+            <div class="chat-input-row"><input type="text" id="chat-input" placeholder="输入你的问题..." onkeydown="if(event.key==='Enter')App.aiSend()"><button class="btn btn-gold btn-sm" onclick="App.aiSend()">发送</button></div>
+          </div>
+        </div>
+        <div class="col" id="ai-cards-container"></div>
+      </div>
+    </div>
+
+    <!-- ========== TAB 7: DATA REVIEW ========== -->
+    <div class="tab-panel" id="tab-review">
+      <div class="card card-gold hero-score" style="margin-bottom:16px;">
+        <div class="giant-num" id="hero-score">0</div>
+        <div class="grade-badge">A 级</div>
+        <div class="rank-info">🏆 全连锁排名第 1 / 30 名 · ↑ 较上月 +2.3</div>
+        <div style="display:flex;justify-content:center;gap:40px;margin-top:16px;">
+          <div><div style="font-size:22px;font-weight:700;color:var(--gold);" class="sub-score" data-target="91">0</div><div style="font-size:11px;color:var(--text-muted);">人效得分</div></div>
+          <div><div style="font-size:22px;font-weight:700;color:var(--gold);" class="sub-score" data-target="94">0</div><div style="font-size:11px;color:var(--text-muted);">货品得分</div></div>
+          <div><div style="font-size:22px;font-weight:700;color:var(--gold);" class="sub-score" data-target="93">0</div><div style="font-size:11px;color:var(--text-muted);">场景得分</div></div>
+        </div>
+      </div>
+      <div class="row gap-lg">
+        <div class="col">
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>门店 vs 连锁均值（8维度）</div><div style="height:260px;position:relative;overflow:hidden;"><canvas id="chart-compare-radar"></canvas></div></div>
+          <div class="card"><div class="section-title"><div class="diamond-bullet"></div>月度评分趋势（12个月）</div><div style="height:180px;position:relative;overflow:hidden;"><canvas id="chart-monthly-trend"></canvas></div></div>
+        </div>
+        <div class="col">
+          <div class="card" style="margin-bottom:14px;"><div class="section-title"><div class="diamond-bullet"></div>连锁门店排名</div><div class="table-wrap"><table><thead><tr><th>排名</th><th>门店</th><th>总分</th><th>变动</th></tr></thead><tbody id="chain-ranking-table"></tbody></table></div></div>
+          <div class="card card-gold"><div class="section-title"><div class="diamond-bullet"></div>本月考核总结</div>
+            <p style="color:var(--success);font-size:12px;margin-bottom:4px;">✅ 优势：货品管理94分（前10%）· 培训完成率100%（第1）· 新品动销率高于均值15%</p>
+            <p style="color:var(--warning);font-size:12px;">⚠ 待改进：场景卫生连续2月扣分 · 员工李明连续3月未达标需专项辅导</p>
+            <button class="btn btn-gold btn-sm" style="margin-top:10px;" onclick="App.showToast('报告已生成，请查收邮箱','success')">📥 导出月度考核报告</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ============================================================
+     MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)App.closeModal()">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+// ============================================================
+// MOCK DATA
+// ============================================================
+const MOCK = {
+  tasks: [
+    // DAILY
+    {id:"T001",cat:"人",icon:"👤",title:"晨会执行+记录",desc:"梳理当日目标、主推款、客户跟进重点，夕会复盘成交与未成交原因",period:"daily",deadline:"09:30",status:"completed",photo:false},
+    {id:"T002",cat:"人",icon:"👤",title:"员工仪容仪表检查",desc:"检查工装、妆容、饰品佩戴、精神状态，拍照留存",period:"daily",deadline:"09:30",status:"completed",photo:true},
+    {id:"T003",cat:"货",icon:"💎",title:"每日货品盘点核对",desc:"核对当日成交、退换货、调货货品，贵重单品重点登记",period:"daily",deadline:"22:00",status:"pending",photo:false},
+    {id:"T004",cat:"场",icon:"🏪",title:"早间卫生巡检",desc:"覆盖门店地面、展柜、台面、休息区、门头，拍照上传",period:"daily",deadline:"08:30",status:"completed",photo:true},
+    {id:"T005",cat:"场",icon:"🏪",title:"午间卫生巡检",desc:"二次巡检，重点展柜清洁、洗手间、客户休息区",period:"daily",deadline:"14:00",status:"in_progress",photo:true},
+    {id:"T006",cat:"场",icon:"🏪",title:"晚间卫生巡检",desc:"营业结束前全面巡检，确保次日营业环境达标",period:"daily",deadline:"20:00",status:"pending",photo:true},
+    {id:"T007",cat:"人",icon:"👤",title:"夕会复盘+记录",desc:"复盘当日成交、未成交原因、问题汇总，上传会议记录",period:"daily",deadline:"18:30",status:"pending",photo:false},
+    {id:"T008",cat:"货",icon:"💎",title:"货品养护检查",desc:"黄金/钻石/K金/银饰每日检查清洁度、氧化、磨损",period:"daily",deadline:"10:00",status:"completed",photo:false},
+    // WEEKLY
+    {id:"T101",cat:"人",icon:"👤",title:"一对一员工面谈辅导",desc:"聚焦本周业绩问题、产品知识短板、心态状态、下周目标",period:"weekly",deadline:"周五 18:00",status:"in_progress",photo:false},
+    {id:"T102",cat:"人",icon:"👤",title:"周度员工能力考核",desc:"抽查珠宝产品知识、搭配技巧、接待话术、异议处理",period:"weekly",deadline:"周四 18:00",status:"pending",photo:false},
+    {id:"T103",cat:"人",icon:"👤",title:"周度人效复盘",desc:"对比员工周业绩、成交率、连带率，标记重点辅导对象",period:"weekly",deadline:"周日 18:00",status:"pending",photo:false},
+    {id:"T104",cat:"货",icon:"💎",title:"周度动销分析",desc:"统计本周爆款/平销/滞销货品，标记连续7天无动销单品",period:"weekly",deadline:"周一 18:00",status:"completed",photo:false},
+    {id:"T105",cat:"货",icon:"💎",title:"货品陈列微调",desc:"根据周销售数据，调整爆款/高毛利货品摆放位置",period:"weekly",deadline:"周三 18:00",status:"in_progress",photo:true},
+    {id:"T106",cat:"货",icon:"💎",title:"库存缺货预警核查",desc:"核对畅销款库存，提前申报补货，避免断货丢单",period:"weekly",deadline:"周三 18:00",status:"completed",photo:false},
+    {id:"T107",cat:"场",icon:"🏪",title:"标准化陈列全面检查",desc:"按珠宝连锁品牌标准检查货品分区/C位展示/标签规范，拍照上传",period:"weekly",deadline:"周三 18:00",status:"in_progress",photo:true},
+    {id:"T108",cat:"场",icon:"🏪",title:"门店氛围物料更新",desc:"更新海报/吊旗/展架/活动物料，清理过期宣传品",period:"weekly",deadline:"周三 18:00",status:"completed",photo:true},
+    {id:"T109",cat:"人",icon:"👤",title:"客户体验复盘",desc:"梳理本周客户到店反馈/投诉/建议，优化服务场景细节",period:"weekly",deadline:"周五 18:00",status:"pending",photo:false},
+    // MONTHLY
+    {id:"T201",cat:"人",icon:"👤",title:"月度员工绩效复盘",desc:"录入月度总业绩/单品业绩/老客复购/新客开发",period:"monthly",deadline:"6月20日",status:"in_progress",photo:false},
+    {id:"T202",cat:"人",icon:"👤",title:"员工分层定级",desc:"根据业绩/服务评分/执行力，分级为标杆/达标/待提升",period:"monthly",deadline:"6月22日",status:"pending",photo:false},
+    {id:"T203",cat:"人",icon:"👤",title:"月度专项培训落地",desc:"新品知识/婚庆销售/古法黄金/钻石镶嵌专项培训",period:"monthly",deadline:"6月25日",status:"pending",photo:true},
+    {id:"T204",cat:"货",icon:"💎",title:"下月新品推介方案策划",desc:"结合总部新品/季节节点/本地消费习惯，完成卖点梳理与展示方案",period:"monthly",deadline:"6月20日",status:"in_progress",photo:false},
+    {id:"T205",cat:"货",icon:"💎",title:"下月促销活动筹备",desc:"结合节假日/店庆，完成促销方案申报/物料申领/话术培训",period:"monthly",deadline:"6月25日",status:"pending",photo:false},
+    {id:"T206",cat:"货",icon:"💎",title:"月度全盘库存盘点",desc:"全品类逐一盘点，核对库存差异/损耗/待维修货品",period:"monthly",deadline:"6月28日",status:"pending",photo:true},
+    {id:"T207",cat:"货",icon:"💎",title:"滞销品清理规划",desc:"筛选30天无动销滞销品，制定搭售/特价/组合套餐方案",period:"monthly",deadline:"6月28日",status:"pending",photo:false},
+    {id:"T208",cat:"货",icon:"💎",title:"高毛利货品专项推广",desc:"根据月度毛利数据，确定下月重点推高毛利单品",period:"monthly",deadline:"6月25日",status:"pending",photo:false},
+    {id:"T209",cat:"场",icon:"🏪",title:"月度场景全面升级优化",desc:"整体调整门店陈列布局/氛围布置/灯光搭配，打造全新视觉场景",period:"monthly",deadline:"6月25日",status:"pending",photo:true},
+    {id:"T210",cat:"场",icon:"🏪",title:"门店硬件设施深度检修",desc:"展柜/灯具/座椅/监控/保险柜全面检修维护",period:"monthly",deadline:"6月25日",status:"pending",photo:false},
+    {id:"T211",cat:"场",icon:"🏪",title:"卫生死角专项排查",desc:"针对长期忽略死角深度清洁，统一门店卫生标准",period:"monthly",deadline:"6月28日",status:"pending",photo:true},
+    {id:"T212",cat:"人",icon:"👤",title:"员工激励与谈心闭环",desc:"业绩下滑/状态低迷员工深度谈心，标杆员工经验沉淀",period:"monthly",deadline:"6月25日",status:"overdue",photo:false},
+    // QUARTERLY
+    {id:"T301",cat:"人",icon:"👤",title:"季度人才盘点",desc:"评估团队人才梯队，制定晋升/培养/优化计划",period:"quarterly",deadline:"6月30日",status:"pending",photo:false},
+    {id:"T302",cat:"货",icon:"💎",title:"季度货品结构优化",desc:"调整品类结构/品牌结构/价格带分布，优化库存周转",period:"quarterly",deadline:"6月30日",status:"pending",photo:false},
+    {id:"T303",cat:"场",icon:"🏪",title:"季度门店形象升级",desc:"全面升级门店软装/氛围/VI物料，提升品牌形象",period:"quarterly",deadline:"6月30日",status:"pending",photo:true}
+  ],
+  employees: [
+    {id:"E1",name:"张丽",pos:"高级导购",grade:"标杆",avatar:"张",color:"#c9a96e",sales:485000,conv:0.32,attach:2.4,ticket:18200,service:96,
+     radar:{productKnowledge:92,salesScript:75,customerMaint:95,crossSell:85,avgTicket:90,serviceAttitude:96},
+     coaching:[{date:"2026-06-28",topic:"月度业绩复盘",notes:"6月业绩超目标12%，婚庆品类贡献提升明显。建议7月重点发力钻戒搭配销售，提升连带率到2.6+",actions:["加强钻戒+对戒搭配话术","整理婚庆客户案例库"]},{date:"2026-06-21",topic:"婚庆话术专项辅导",notes:"针对近期婚庆客流增多，专项培训钻戒销售场景话术，模拟婚庆客户接待演练",actions:["背诵钻戒4C标准讲解","每日模拟演练2组客户"]}]},
+    {id:"E2",name:"王芳",pos:"导购",grade:"达标",avatar:"王",color:"#3b82f6",sales:392000,conv:0.28,attach:1.9,ticket:15600,service:90,
+     radar:{productKnowledge:82,salesScript:85,customerMaint:88,crossSell:78,avgTicket:82,serviceAttitude:90},
+     coaching:[{date:"2026-06-25",topic:"客单价提升辅导",notes:"客单价低于团队均值，主要原因为高端货品推介力度不足",actions:["加强高货值产品知识","学习钻石投资价值话术"]}]},
+    {id:"E3",name:"赵强",pos:"高级导购",grade:"标杆",avatar:"赵",color:"#14b8a6",sales:368000,conv:0.31,attach:2.2,ticket:17500,service:93,
+     radar:{productKnowledge:90,salesScript:91,customerMaint:85,crossSell:86,avgTicket:88,serviceAttitude:93},
+     coaching:[{date:"2026-06-26",topic:"客户维护能力提升",notes:"新客开发能力强，但老客复购率偏低，需加强售后跟进",actions:["建立老客生日/纪念日提醒","每月主动联系VIP客户2次"]}]},
+    {id:"E4",name:"李明",pos:"导购",grade:"待提升",avatar:"李",color:"#f59e0b",sales:215000,conv:0.18,attach:1.4,ticket:11200,service:78,
+     radar:{productKnowledge:65,salesScript:58,customerMaint:70,crossSell:55,avgTicket:68,serviceAttitude:75},
+     coaching:[{date:"2026-06-22",topic:"综合能力提升方案",notes:"连续3月未达标，产品知识薄弱、话术生硬、连带率低。制定30天专项提升计划",actions:["每日产品知识学习1小时+考核","跟听标杆员工接待每周3次","每日模拟演练30分钟"]}]},
+    {id:"E5",name:"刘洋",pos:"导购",grade:"达标",avatar:"刘",color:"#8b5cf6",sales:198000,conv:0.24,attach:1.7,ticket:13800,service:85,
+     radar:{productKnowledge:78,salesScript:80,customerMaint:76,crossSell:74,avgTicket:79,serviceAttitude:85},
+     coaching:[{date:"2026-06-20",topic:"销售技巧提升",notes:"基本功扎实但缺乏主动出击意识，被动等客问题突出",actions:["学习主动接待技巧","设定每日主动接待目标≥15组"]}]},
+    {id:"E6",name:"孙悦",pos:"店长助理",grade:"标杆",avatar:"孙",color:"#ef4444",sales:420000,conv:0.34,attach:2.6,ticket:19500,service:97,
+     radar:{productKnowledge:94,salesScript:93,customerMaint:92,crossSell:90,avgTicket:92,serviceAttitude:97},
+     coaching:[{date:"2026-06-27",topic:"管理能力培养",notes:"销售能力突出，已开始承担部分店长管理职能，建议逐步培养团队管理能力",actions:["主持晨会/夕会实习","参与月度绩效复盘"]}]}
+  ],
+  products: [
+    {sku:"ZG-2026-001",name:"中国黄金·足金古法传承手镯",cat:"黄金",price:28800,stock:15,monthly:28,status:"爆款",margin:"高"},
+    {sku:"ZLF-2026-015",name:"周六福·1克拉六爪钻戒",cat:"钻石",price:128000,stock:3,monthly:5,status:"爆款",margin:"高"},
+    {sku:"ZLF-2025-088",name:"周六福·18K金蝴蝶锁骨链",cat:"K金",price:6800,stock:22,monthly:3,status:"滞销",margin:"中"},
+    {sku:"LM-2026-008",name:"老庙黄金·足金花丝镶嵌吊坠",cat:"黄金",price:15800,stock:8,monthly:18,status:"爆款",margin:"高"},
+    {sku:"ZLF-2026-022",name:"周六福·50分钻戒经典款",cat:"钻石",price:45800,stock:6,monthly:12,status:"平销",margin:"高"},
+    {sku:"ZG-2026-003",name:"中国黄金·古法金錾刻手镯",cat:"古法金",price:32800,stock:5,monthly:15,status:"爆款",margin:"高"},
+    {sku:"ZWF-2026-012",name:"张万福·18K金珍珠耳钉",cat:"K金",price:3800,stock:18,monthly:8,status:"平销",margin:"中"},
+    {sku:"ZG-2026-005",name:"中国黄金·925银镀铂金项链",cat:"银饰",price:880,stock:35,monthly:22,status:"平销",margin:"低"},
+    {sku:"LM-2026-007",name:"老庙黄金·古法金祥云纹手链",cat:"古法金",price:18800,stock:10,monthly:10,status:"平销",margin:"高"},
+    {sku:"JLF-2026-028",name:"金六福·30分钻戒轻奢款",cat:"钻石",price:22800,stock:4,monthly:2,status:"滞销",margin:"中"},
+    {sku:"ZG-2026-015",name:"中国黄金·足金宝宝锁包",cat:"黄金",price:3200,stock:25,monthly:30,status:"爆款",margin:"低"},
+    {sku:"JLF-2026-018",name:"金六福·18K金红宝石戒指",cat:"K金",price:12800,stock:7,monthly:4,status:"滞销",margin:"中"},
+    {sku:"LM-2026-009",name:"老庙黄金·925银镶锆石耳坠",cat:"银饰",price:580,stock:42,monthly:35,status:"爆款",margin:"低"},
+    {sku:"ZWF-2026-010",name:"张万福·古法金如意锁",cat:"古法金",price:25800,stock:3,monthly:9,status:"平销",margin:"高"}
+  ],
+  aiSuggestions: [
+    {id:"AI1",cat:"员工管理",title:"张丽婚庆品类转化率下滑预警",conf:92,evidence:"近2周婚庆品类成交率从18%降至12%，低于门店均值15%",rec:"建议本周重点对张丽进行钻戒销售场景话术专项辅导，模拟婚庆客户接待演练，重点强化钻戒4C标准讲解与情感价值传递",impact:"预计可将转化率恢复至16-18%",adopted:[]},
+    {id:"AI2",cat:"货品运营",title:"建议下月主推古法金手镯系列",conf:88,evidence:"古法金品类近3个月保持35%环比增长，毛利率42%，库存周转仅18天",rec:"将古法金手镯系列列为7月重点主推款，C位陈列展示，全员话术培训，搭配婚庆季联合推广",impact:"预计7月古法金品类销售额可提升40万+",adopted:["长沙北辰旗舰店","常德万达广场店"]},
+    {id:"AI3",cat:"货品运营",title:"18K金锁骨链建议搭配婚庆套装销售",conf:85,evidence:"18K金锁骨链毛利率中等但库存积压22件，>30天未动销，婚庆季可做搭配销售",rec:"建议将18K金蝴蝶锁骨链与钻石婚庆套装做搭配陈列，买钻戒加2999元换购锁骨链",impact:"预计月销可从3件提升至12-15件，同时消耗库存",adopted:[]},
+    {id:"AI4",cat:"门店场景",title:"钻石区灯光优化建议",conf:85,evidence:"AI检测照片显示钻石区C位射灯角度偏差约15度，影响钻石火彩展示效果",rec:"调整C位射灯至45度角，增加1盏补光灯，冷白光色温调至5500K以最佳展示钻石火彩",impact:"改善后可提升钻石区进店客户停留时长约20%",adopted:[]},
+    {id:"AI5",cat:"员工管理",title:"王芳标杆经验可复制推广",conf:90,evidence:"王芳近3月服务评分持续90+，客户满意度评价全店最高，转化率稳定在28%",rec:"建议将王芳的客户接待流程、售后跟进方法论整理为标准化手册，纳入新员工培训体系",impact:"可整体提升门店客户体验一致性，预计新员工上手周期缩短40%",adopted:["长沙北辰旗舰店"]},
+    {id:"AI6",cat:"门店场景",title:"建议周末增加香氛浓度提升体验感",conf:78,evidence:"近4周周末客户停留时长均值比平日低18%，周末客流大时环境体验感下降",rec:"周末时段适当提高门店香氛浓度，更换为更具高级感的木质调香氛，搭配舒缓背景音乐",impact:"预计可提升周末客户停留时长10-15%",adopted:[]}
+  ],
+  chainRanking: [
+    {rank:1,name:"长沙北辰旗舰店",score:96.8,change:0},{rank:2,name:"常德万达广场店",score:94.5,change:"+1"},
+    {rank:3,name:"长沙五一广场店",score:92.6,change:"+2"},{rank:4,name:"株洲王府井店",score:91.8,change:"-1"},
+    {rank:5,name:"衡阳解放路店",score:90.2,change:"-2"},{rank:6,name:"湘潭建设路口店",score:88.5,change:"+1"},
+    {rank:7,name:"岳阳步行街店",score:87.3,change:"-1"},{rank:8,name:"郴州友阿广场店",score:85.1,change:"+3"},
+    {rank:9,name:"邵阳红旗路店",score:83.9,change:"-1"},{rank:10,name:"益阳桃花仑店",score:82.4,change:"-1"}
+  ]
+};
+
+// ============================================================
+// APP NAMESPACE
+// ============================================================
+const App = {
+  activeTab: 'dashboard',
+  charts: {},
+  countdownTimers: [],
+  selectedEmployee: MOCK.employees[0],
+
+  init() {
+    this.bindNavigation();
+    this.bindModalClose();
+    this.renderDashboardTasks();
+    this.renderTaskGrid();
+    this.renderEmployeeRow();
+    this.renderCoachingList();
+    this.renderRankingTable();
+    this.renderGoodsTable();
+    this.renderAICards();
+    this.renderChainRanking();
+    this.bindTaskFilters();
+    this.bindGoodsFilters();
+    this.startCountdowns();
+    this.initChartsForTab('dashboard');
+    this.animateCounter(document.getElementById('today-sales'), 128600, 1200);
+    setTimeout(() => this.initHeroScoreAnim(), 300);
+  },
+
+  // ========== NAVIGATION ==========
+  bindNavigation() {
+    const bcMap = {dashboard:'首页概览',tasks:'主动任务中心',people:'人效管理',goods:'货品管理',scene:'场景运营',ai:'AI智能辅助',review:'数据复盘考核'};
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const tab = item.dataset.tab;
+        if (tab) { this.switchTab(tab); document.getElementById('breadcrumb-current').textContent = bcMap[tab] || tab; }
+      });
+    });
+  },
+
+  switchTab(tabId) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const navItem = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+    const panel = document.getElementById(`tab-${tabId}`);
+    if (navItem) navItem.classList.add('active');
+    if (panel) panel.classList.add('active');
+    this.activeTab = tabId;
+    Object.values(this.charts).forEach(c => c.destroy());
+    this.charts = {};
+    setTimeout(() => {
+      this.initChartsForTab(tabId);
+      if (tabId === 'review') this.initHeroScoreAnim();
+      if (tabId === 'tasks') this.renderTaskGrid();
+      if (tabId === 'people') { this.renderRankingTable(); this.renderCoachingList(); }
+    }, 100);
+  },
+
+  initChartsForTab(tabId) {
+    if (tabId === 'dashboard') { this.initDashboardChart(); this.initStaffTopChart(); }
+    if (tabId === 'people') { this.initEmpSalesChart(); this.initRadarChart(); this.initGradeChart(); }
+    if (tabId === 'review') { this.initCompareRadar(); this.initMonthlyTrend(); }
+  },
+
+  // ========== CHARTS ==========
+  mkChart(id, config) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    // Destroy existing chart on this canvas
+    const existing = Chart.getChart(el);
+    if (existing) existing.destroy();
+    const ctx = el.getContext('2d');
+    this.charts[id] = new Chart(ctx, config);
+    return this.charts[id];
+  },
+
+  initDashboardChart() {
+    const dates = ['06/24','06/25','06/26','06/27','06/28','06/29','06/30'];
+    this.mkChart('chart-trend', {
+      type:'line',
+      data:{labels:dates,datasets:[
+        {label:'人效',data:[95,90,92,88,93,91,96],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#3b82f6'},
+        {label:'货品',data:[88,85,90,82,87,89,92],borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#8b5cf6'},
+        {label:'场景',data:[92,90,88,91,94,90,93],borderColor:'#14b8a6',backgroundColor:'rgba(20,184,166,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#14b8a6'}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9ca3af',usePointStyle:true,padding:20}}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280'}},y:{min:70,max:100,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',callback:v=>v+'%'}}}}
+    });
+  },
+
+  initStaffTopChart() {
+    this.mkChart('chart-staff-top', {
+      type:'bar',
+      data:{labels:['孙悦','张丽','王芳','赵强','李明'],datasets:[{data:[42,38.5,33.2,31.8,19.5],backgroundColor:['#c9a96e','#c9a96ecc','#8b5cf6','#14b8a6','#f59e0b'],borderRadius:6}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',callback:v=>'¥'+(v/10000).toFixed(1)+'w'}},y:{ticks:{color:'#9ca3af',font:{size:11}}}}}
+    });
+  },
+
+  initEmpSalesChart() {
+    const e = this.selectedEmployee;
+    const days = Array.from({length:30},(_,i)=>`6/${i+1}`);
+    // Deterministic data based on employee sales level
+    const base = e.sales / 25; // ~daily average
+    const seed = e.id.charCodeAt(1); // unique per employee
+    const vals = days.map((_,i) => {
+      const variation = Math.sin(i * 0.5 + seed) * base * 0.4;
+      const weekend = (i % 7 === 5 || i % 7 === 6) ? base * 0.3 : 0;
+      return Math.round(base + variation + weekend + (Math.cos(i * 0.3 + seed) * base * 0.15));
+    });
+    this.mkChart('chart-emp-sales', {
+      type:'line',
+      data:{labels:days,datasets:[{data:vals,borderColor:'#c9a96e',backgroundColor:'rgba(201,169,110,0.08)',fill:true,tension:0.4,pointRadius:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',callback:v=>'¥'+(v/1000).toFixed(0)+'k'}}}}
+    });
+  },
+
+  initRadarChart() {
+    const e = this.selectedEmployee;
+    this.mkChart('chart-radar', {
+      type:'radar',
+      data:{labels:['产品知识','销售话术','客户维护','连带销售','客单价','服务态度'],datasets:[{data:Object.values(e.radar),borderColor:'#c9a96e',backgroundColor:'rgba(201,169,110,0.1)',pointBackgroundColor:'#c9a96e',borderWidth:2}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{grid:{color:'rgba(255,255,255,0.08)'},ticks:{display:false,stepSize:20},pointLabels:{color:'#9ca3af',font:{size:11}}}}}
+    });
+  },
+
+  initGradeChart() {
+    this.mkChart('chart-grade', {
+      type:'doughnut',
+      data:{labels:['标杆','达标','待提升'],datasets:[{data:[3,4,1],backgroundColor:['#c9a96e','#10b981','#f59e0b'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#9ca3af',padding:20,usePointStyle:true}}}}
+    });
+  },
+
+  initCompareRadar() {
+    this.mkChart('chart-compare-radar', {
+      type:'radar',
+      data:{labels:['任务完成率','人效达成','货品周转','场景合格率','客户满意度','AI采纳率','培训完成率','合规性'],datasets:[
+        {label:'本店',data:[96,91,94,93,90,88,100,92],borderColor:'#c9a96e',backgroundColor:'rgba(201,169,110,0.1)',pointBackgroundColor:'#c9a96e',borderWidth:2},
+        {label:'连锁均值',data:[89,85,87,86,84,72,82,85],borderColor:'#6b7280',backgroundColor:'rgba(107,114,128,0.05)',pointBackgroundColor:'#6b7280',borderWidth:1,borderDash:[4,4]}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#9ca3af',usePointStyle:true,padding:20}}},scales:{r:{grid:{color:'rgba(255,255,255,0.08)'},ticks:{display:false,stepSize:20},pointLabels:{color:'#9ca3af',font:{size:10}}}}}
+    });
+  },
+
+  initMonthlyTrend() {
+    this.mkChart('chart-monthly-trend', {
+      type:'line',
+      data:{labels:['7月','8月','9月','10月','11月','12月','1月','2月','3月','4月','5月','6月'],datasets:[{data:[85.2,86.1,84.8,87.5,88.9,87.2,89.1,88.5,90.3,91.2,90.3,92.6],borderColor:'#c9a96e',backgroundColor:'rgba(201,169,110,0.1)',fill:true,tension:0.3,pointBackgroundColor:'#c9a96e',pointRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#6b7280'}},y:{min:80,max:96,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280'}}}}
+    });
+  },
+
+  // ========== TASK CENTER ==========
+  renderTaskGrid(filter='all') {
+    const grid = document.getElementById('task-grid');
+    if (!grid) return;
+    const tasks = filter==='all' ? MOCK.tasks : MOCK.tasks.filter(t=>t.period===filter);
+    const periodLabel = {daily:'每日',weekly:'每周',monthly:'每月',quarterly:'季度'};
+    const statusMap = {completed:['已完成','success'],in_progress:['执行中','info'],pending:['待执行','warning'],overdue:['已超时','danger']};
+    const catBadge = {人:'badge-people',货:'badge-goods',场:'badge-place'};
+    const catLabel = {人:'人',货:'货',场:'场'};
+    grid.innerHTML = tasks.map(t => {
+      const [sLabel,sClass] = statusMap[t.status] || ['未知','info'];
+      const isOverdue = t.status === 'overdue';
+      const isCompleted = t.status === 'completed';
+      return `<div class="task-card ${isOverdue ? 'overdue' : ''} ${isCompleted ? 'completed' : ''}" onclick="App.openTaskModal('${t.id}')">
+        <div class="task-header"><span class="badge ${catBadge[t.cat] || 'badge-info'}">${t.icon} ${catLabel[t.cat] || t.cat}</span><span class="badge badge-count">${periodLabel[t.period] || t.period}</span><span class="badge badge-${sClass}" style="margin-left:auto;">${sLabel}</span></div>
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta"><span>⏰ ${t.deadline}</span>${t.photo?'<span>📸 需拍照</span>':''}</div>
+        <div class="task-actions">
+          ${t.status==='pending'||t.status==='in_progress' ? `<button class="btn btn-gold btn-xs" onclick="event.stopPropagation();App.executeTask('${t.id}')">去执行</button>` : ''}
+          ${t.status==='completed' ? `<button class="btn btn-outline btn-xs" onclick="event.stopPropagation();App.showToast('已查看','info')">查看详情</button>` : ''}
+          ${t.status==='overdue' ? `<button class="btn btn-danger btn-xs" onclick="event.stopPropagation();App.executeTask('${t.id}')">立即处理</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    this.bindCountdownElements();
+  },
+
+  bindTaskFilters() {
+    document.querySelectorAll('#task-filters .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#task-filters .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.renderTaskGrid(chip.dataset.filter);
+      });
+    });
+  },
+
+  executeTask(taskId) {
+    const t = MOCK.tasks.find(x=>x.id===taskId);
+    if (!t) return;
+    if (t.photo) {
+      this.openModal(`<h3>📸 ${t.title}</h3>
+        <p style="color:var(--text-secondary);margin-bottom:12px;">${t.desc}</p>
+        <div style="border:2px dashed var(--gold-border);border-radius:var(--radius-lg);padding:36px;text-align:center;cursor:pointer;" onclick="App.simulatePhotoCapture(this, '${taskId}')" id="photo-drop-${taskId}">
+          <div style="font-size:40px;">📷</div><div style="color:var(--text-muted);">点击模拟拍照上传</div></div>
+        <div id="photo-check-${taskId}" style="margin-top:10px;"></div>
+        <div class="btn-row"><button class="btn btn-outline btn-sm" onclick="App.closeModal()">取消</button><button class="btn btn-gold btn-sm" id="submit-${taskId}" style="display:none;" onclick="App.completeTask('${taskId}')">提交完成</button></div>`);
+    } else {
+      this.openModal(`<h3>📝 ${t.title}</h3><p style="color:var(--text-secondary);margin-bottom:14px;">${t.desc}</p>
+        <div class="form-group"><label>执行记录</label><textarea rows="4" placeholder="填写执行内容..."></textarea></div>
+        <div class="btn-row"><button class="btn btn-outline btn-sm" onclick="App.closeModal()">取消</button><button class="btn btn-gold btn-sm" onclick="App.completeTask('${taskId}')">标记完成</button></div>`);
+    }
+  },
+
+  simulatePhotoCapture(el, taskId) {
+    el.innerHTML = '<div style="font-size:14px;color:var(--gold);">🔍 AI检测中...</div><div class="progress-bar" style="width:200px;margin:10px auto;"><div class="fill gold" id="scan-bar" style="width:0;"></div></div>';
+    let w = 0;
+    const iv = setInterval(() => { w+=5; document.getElementById('scan-bar').style.width=w+'%'; if(w>=100){clearInterval(iv);el.innerHTML='<div style="font-size:14px;color:var(--success);">✅ AI检测通过 · 照片质量合格</div>';document.getElementById(`submit-${taskId}`).style.display='inline-flex';}}, 80);
+  },
+
+  completeTask(taskId) {
+    const t = MOCK.tasks.find(x=>x.id===taskId);
+    if (t) t.status = 'completed';
+    this.renderTaskGrid(document.querySelector('#task-filters .chip.active')?.dataset?.filter || 'all');
+    this.closeModal();
+    this.showToast('任务已完成 ✓', 'success');
+  },
+
+  openTaskModal(taskId) {
+    const t = MOCK.tasks.find(x=>x.id===taskId);
+    if (!t) return;
+    this.openModal(`<h3>${t.title}</h3><p style="color:var(--text-secondary);line-height:1.6;">${t.desc}</p><div style="margin-top:10px;display:flex;gap:12px;"><span class="badge badge-${t.status==='completed'?'success':t.status==='overdue'?'danger':'info'}">${t.status==='completed'?'已完成':t.status==='overdue'?'已超时':t.status==='in_progress'?'执行中':'待执行'}</span><span class="badge badge-count">${t.deadline}</span></div><div class="btn-row"><button class="btn btn-outline btn-sm" onclick="App.closeModal()">关闭</button>${t.status!=='completed'?`<button class="btn btn-gold btn-sm" onclick="App.executeTask('${taskId}')">去执行</button>`:''}</div>`);
+  },
+
+  // ========== DASHBOARD TASKS ==========
+  renderDashboardTasks() {
+    const el = document.getElementById('dashboard-tasks');
+    if (!el) return;
+    const pending = MOCK.tasks.filter(t => t.status==='pending'||t.status==='in_progress').slice(0,5);
+    el.innerHTML = pending.map(t => {
+      const urgent = t.status==='in_progress' ? 'orange' : 'green';
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+        <div><span class="badge ${t.cat==='人'?'badge-people':t.cat==='货'?'badge-goods':'badge-place'}">${t.cat}</span> ${t.title}</div>
+        <div><span class="countdown ${urgent}">⏰ ${t.deadline}</span></div>
+      </div>`;
+    }).join('');
+  },
+
+  // ========== EMPLOYEES ==========
+  renderEmployeeRow() {
+    const el = document.getElementById('emp-row');
+    if (!el) return;
+    const gradeColors = {标杆:'#c9a96e',达标:'#10b981',待提升:'#f59e0b'};
+    el.innerHTML = MOCK.employees.map((e,i) => `<div class="emp-card ${i===0?'selected':''}" data-emp="${e.id}" onclick="App.selectEmployee('${e.id}')">
+      <div class="emp-header"><div class="emp-avatar" style="background:${e.color};">${e.avatar}</div><div><div style="font-weight:600;color:var(--text-primary);">${e.name}</div><div style="font-size:11px;color:var(--text-muted);">${e.pos}</div></div><span class="badge" style="margin-left:auto;background:${gradeColors[e.grade]}20;color:${gradeColors[e.grade]};">${e.grade}</span></div>
+      <div class="emp-kpis"><div class="kv"><div class="v">¥${(e.sales/10000).toFixed(1)}w</div><div class="l">月销售</div></div><div class="kv"><div class="v">${(e.conv*100).toFixed(0)}%</div><div class="l">转化率</div></div><div class="kv"><div class="v">${e.attach}</div><div class="l">连带率</div></div></div>
+    </div>`).join('');
+  },
+
+  selectEmployee(empId) {
+    this.selectedEmployee = MOCK.employees.find(e=>e.id===empId);
+    if (!this.selectedEmployee) return;
+    document.querySelectorAll('.emp-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector(`.emp-card[data-emp="${empId}"]`)?.classList.add('selected');
+    document.getElementById('emp-detail-name').textContent = this.selectedEmployee.name;
+    this.renderCoachingList();
+    if (this.charts['chart-emp-sales']) this.charts['chart-emp-sales'].destroy();
+    if (this.charts['chart-radar']) this.charts['chart-radar'].destroy();
+    this.initEmpSalesChart();
+    this.initRadarChart();
+  },
+
+  renderCoachingList() {
+    const el = document.getElementById('coaching-list');
+    if (!el) return;
+    const e = this.selectedEmployee;
+    el.innerHTML = e.coaching.map((c,i) => `<div class="accordion-item">
+      <div class="accordion-header" onclick="const b=this.nextElementSibling;b.classList.toggle('open');this.querySelector('span').textContent=b.classList.contains('open')?'▾':'▸';">
+        <div><strong style="color:var(--text-primary)">${c.topic}</strong><span style="color:var(--text-muted);margin-left:10px;font-size:11px;">${c.date}</span></div><span>▸</span>
+      </div>
+      <div class="accordion-body"><p style="color:var(--text-secondary);font-size:12px;line-height:1.6;">${c.notes}</p><p style="color:var(--gold);font-size:11px;margin-top:6px;">📌 ${c.actions.join(' · ')}</p></div>
+    </div>`).join('') + `<button class="btn btn-gold btn-sm" style="margin-top:8px;width:100%;justify-content:center;" onclick="App.openModal('<h3>📝 新发起一对一辅导面谈</h3><div class=\\'form-group\\'><label>面谈对象</label><select><option>${e.name}</option></select></div><div class=\\'form-group\\'><label>面谈主题</label><input placeholder=\\'输入面谈主题\\'></div><div class=\\'form-group\\'><label>面谈记录</label><textarea rows=\\'4\\' placeholder=\\'记录面谈内容...\\'></textarea></div><div class=\\'btn-row\\'><button class=\\'btn btn-outline btn-sm\\' onclick=\\'App.closeModal()\\'>取消</button><button class=\\'btn btn-gold btn-sm\\' onclick=\\'App.closeModal();App.showToast(\\'面谈记录已保存\\',\\'success\\')\\'>保存记录</button></div>')">📝 发起面谈</button>`;
+  },
+
+  renderRankingTable() {
+    const el = document.getElementById('ranking-table');
+    if (!el) return;
+    const sorted = [...MOCK.employees].sort((a,b) => b.sales - a.sales);
+    el.innerHTML = sorted.map((e,i) => `<tr ${i<3?'class="row-gold"':''}><td>#${i+1}</td><td>${e.name} · ${e.pos}</td><td>¥${(e.sales/10000).toFixed(1)}w</td><td>${(e.conv*100).toFixed(0)}%</td><td>${e.attach}</td><td>${e.service}</td></tr>`).join('');
+  },
+
+  generateAICoach() {
+    const e = this.selectedEmployee;
+    const texts = {
+      张丽:"张丽近2周婚庆品类转化率下降15%。建议：①本周重点培训钻戒销售场景话术，每日模拟演练2组婚庆客户接待；②整理5个近期婚庆成交案例，提炼关键话术要点；③下周安排跟听标杆员工孙悦的婚庆接待流程",
+      李明:"李明连续3月未达标，需制定30天专项提升计划。建议：①每日产品知识学习1小时+随堂考核；②每周跟听标杆员工接待≥3次，记录学习笔记；③每日模拟演练30分钟，店长每周抽查1次",
+      王芳:"王芳客单价低于团队均值。建议：①加强高货值产品（钻石/古法金）专业知识培训；②学习钻石投资价值话术，提升高端客户转化；③设定高货值产品月度推荐目标≥10件"
+    };
+    texts.赵强="赵强新客开发能力强但老客复购率偏低。建议：①建立VIP客户生日/纪念日提醒系统；②每月主动联系VIP客户≥2次，提供专属服务；③设计老客带新客奖励机制";
+    texts.刘洋="刘洋被动等客问题突出。建议：①学习主动接待技巧，每日主动接待目标≥15组；②观察标杆员工的主动出击方法；③每周总结主动接待转化数据，持续改进";
+    texts.孙悦="孙悦销售能力突出，具备管理潜力。建议：①开始实习主持晨会/夕会，锻炼团队管理能力；②参与月度绩效复盘，学习数据分析方法；③制定个人管理能力成长路径图";
+    const msg = texts[e.name] || `针对${e.name}的综合表现，建议制定个性化提升方案，聚焦短板持续改进。`;
+    document.getElementById('ai-coach-text').textContent = '🤖 思考中...';
+    document.getElementById('ai-coach-text').style.color = 'var(--text-muted)';
+    setTimeout(() => { document.getElementById('ai-coach-text').textContent = msg; document.getElementById('ai-coach-text').style.color = 'var(--text-secondary)'; this.showToast('AI建议已生成','success'); }, 1500);
+  },
+
+  // ========== GOODS ==========
+  renderGoodsTable(filter='all') {
+    const el = document.getElementById('goods-table');
+    if (!el) return;
+    const goods = filter==='all' ? MOCK.products : MOCK.products.filter(p=>p.cat===filter);
+    const statusColor = {爆款:'success',平销:'info',滞销:'warning'};
+    el.innerHTML = goods.map(p => `<tr onclick="App.showToast('查看货品详情：${p.name}','info')"><td style="color:var(--gold);">${p.sku}</td><td>${p.name}</td><td>${p.cat}</td><td>¥${p.price.toLocaleString()}</td><td>${p.stock}</td><td>${p.monthly}</td><td><span class="badge badge-${statusColor[p.status]||'info'}">${p.status}</span></td></tr>`).join('');
+  },
+
+  bindGoodsFilters() {
+    document.querySelectorAll('#goods-filters .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#goods-filters .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.renderGoodsTable(chip.dataset.filter);
+      });
+    });
+  },
+
+  // ========== SCENE ==========
+  simulateInspection() {
+    this.openModal(`<h3>🔍 发起巡检</h3><p style="color:var(--text-secondary);margin-bottom:12px;">正在对门店进行全面AI巡检...</p>
+      <div class="progress-bar" style="margin-bottom:10px;"><div class="fill gold" id="inspect-bar" style="width:0;"></div></div>
+      <div id="inspect-status" style="font-size:12px;color:var(--text-muted);">启动中...</div>
+      <div class="btn-row"><button class="btn btn-outline btn-sm" onclick="App.closeModal()">取消</button></div>`);
+    let w=0; const stages=['检查地面卫生...','检查展柜清洁...','检查陈列规范...','检查设备运行...','检查物料更新...','生成评分报告...'];
+    const iv = setInterval(() => { w+=3; document.getElementById('inspect-bar').style.width=w+'%'; document.getElementById('inspect-status').textContent=stages[Math.min(Math.floor(w/20),5)]||stages[5]; if(w>=100){clearInterval(iv);setTimeout(()=>{this.closeModal();this.showToast('巡检完成 · AI评分96分','success');},500);} }, 60);
+  },
+
+  simulatePhotoUpload() {
+    const area = document.getElementById('photo-upload-area');
+    const result = document.getElementById('photo-result');
+    area.innerHTML = '<div style="font-size:24px;">🔍</div><div style="color:var(--gold);">AI检测中...</div><div class="progress-bar" style="width:200px;margin:8px auto;"><div class="fill gold" id="upload-bar" style="width:0;"></div></div>';
+    let w=0;
+    const iv = setInterval(() => { w+=(3+Math.random()*5); if(w>=100){w=100;clearInterval(iv);setTimeout(()=>{area.innerHTML='<div style="font-size:32px;">📸</div><div style="color:var(--text-muted);font-size:12px;">点击模拟上传陈列照片</div><div style="color:var(--text-muted);font-size:11px;">AI自动检测合规项</div>';result.style.display='block';result.innerHTML='<div style="color:var(--success);">✅ AI检测完成 · 整体合规</div><div style="color:var(--danger);font-size:11px;margin-top:4px;">⚠ 发现1处问题：K金区标签有脱落</div>';this.showToast('AI检测完成','info');},800);} document.getElementById('upload-bar').style.width=w+'%'; }, 50);
+  },
+
+  // ========== AI ==========
+  renderAICards() {
+    const el = document.getElementById('ai-cards-container');
+    if (!el) return;
+    el.innerHTML = MOCK.aiSuggestions.map(a => `<div class="ai-card" style="margin-bottom:10px;">
+      <div class="ai-header"><span class="badge ${a.cat==='员工管理'?'badge-people':a.cat==='货品运营'?'badge-goods':'badge-place'}">${a.cat}</span><div class="ai-confidence">置信度 <strong style="color:var(--gold);">${a.conf}%</strong></div></div>
+      <h4 style="font-size:14px;color:var(--text-primary);margin-bottom:6px;">${a.title}</h4>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">📊 ${a.evidence}</div>
+      <div class="ai-rec">💡 ${a.rec}</div>
+      <div class="ai-impact">🎯 ${a.impact}</div>
+      <div style="display:flex;gap:6px;"><button class="btn btn-gold btn-xs" onclick="App.adoptAI('${a.id}',this)">采纳</button><button class="btn btn-outline btn-xs" onclick="this.closest('.ai-card').style.display='none';App.showToast('已忽略','info')">忽略</button>${a.adopted.length>0?`<span style="font-size:10px;color:var(--text-muted);margin-left:8px;">${a.adopted.length}家已采纳</span>`:''}</div>
+    </div>`).join('');
+  },
+
+  adoptAI(id, btn) {
+    btn.textContent = '已采纳 ✓';
+    btn.className = 'btn btn-success btn-xs';
+    btn.disabled = true;
+    this.showToast('建议已采纳，将纳入执行计划', 'success');
+  },
+
+  aiQuickAsk(question) {
+    const msgs = document.getElementById('chat-msgs');
+    msgs.innerHTML += `<div class="chat-msg user">${question}</div>`;
+    msgs.innerHTML += `<div class="chat-msg ai" id="typing-msg"><span class="typing"></span><span class="typing"></span><span class="typing"></span></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+    const responses = {
+      '今日重点任务': '📋 今日尚有5项任务待完成：\n\n1. 午间卫生巡检（14:00前）\n2. 晚间卫生巡检（20:00前）\n3. 每日货品盘点核对（22:00前）\n4. 夕会复盘+记录（18:30前）\n\n建议优先处理临近截止的任务。',
+      '人效异常预警': '⚠️ 人效异常预警：\n\n• 李明连续3月未达标，转化率仅18%，建议制定30天专项提升计划\n• 张丽近2周婚庆品类转化率下滑，从18%降至12%\n• 建议：本周安排张丽专项辅导，李明启动每日产品知识学习+考核',
+      '货品优化建议': '💎 货品优化建议：\n\n• 18K金锁骨链库存积压（22件>30天无动销），建议搭配婚庆套装做换购活动\n• 古法金品类增长强劲（+35%环比），建议7月加大古法金备货与C位展示\n• 30分钻戒轻奢款月销仅2件，建议调整陈列位置或做特价促销',
+      '场景检查问题': '🏪 场景检查问题汇总：\n\n• K金区：标签有脱落，需及时更换\n• 钻石区：C位射灯角度偏差，建议调整\n• 监控系统：3号摄像头画面模糊，需检修\n• 以上问题已下发整改通知，请关注处理进度'
+    };
+    setTimeout(() => {
+      const typingEl = document.getElementById('typing-msg');
+      if (typingEl) typingEl.remove();
+      msgs.innerHTML += `<div class="chat-msg ai">${responses[question]||'收到您的问题，AI正在分析中...'}</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 1500 + Math.random()*1000);
+  },
+
+  aiSend() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const msgs = document.getElementById('chat-msgs');
+    msgs.innerHTML += `<div class="chat-msg user">${text}</div>`;
+    input.value = '';
+    msgs.innerHTML += `<div class="chat-msg ai" id="typing-msg"><span class="typing"></span><span class="typing"></span><span class="typing"></span></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(() => {
+      const typingEl = document.getElementById('typing-msg');
+      if (typingEl) typingEl.remove();
+      msgs.innerHTML += `<div class="chat-msg ai">收到您的问题。作为AI管理助手，我建议您可以从人/货/场三个维度进行系统性分析。如需详细建议，请点击上方快捷问题或继续描述具体情况。</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 1500 + Math.random()*1000);
+  },
+
+  // ========== REVIEW ==========
+  renderChainRanking() {
+    const el = document.getElementById('chain-ranking-table');
+    if (!el) return;
+    el.innerHTML = MOCK.chainRanking.map(r => `<tr ${r.name==='长沙北辰旗舰店'?'class="row-gold"':''}><td>${r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':'#'+r.rank}</td><td>${r.name}</td><td style="font-weight:600;">${r.score}</td><td style="color:${String(r.change).startsWith('+')?'var(--success)':'var(--danger)'};">${r.change}</td></tr>`).join('');
+  },
+
+  initHeroScoreAnim() {
+    const el = document.getElementById('hero-score');
+    if (!el || el.dataset.animated) return;
+    el.dataset.animated = '1';
+    this.animateCounter(el, 92.6, 1500, true);
+    document.querySelectorAll('.sub-score').forEach(s => this.animateCounter(s, parseFloat(s.dataset.target), 1200));
+  },
+
+  // ========== COUNTERS & ANIMATIONS ==========
+  animateCounter(el, target, duration=1000, isFloat=false) {
+    if (!el) return;
+    const start = performance.now();
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = isFloat ? (target * eased).toFixed(1) : Math.floor(target * eased);
+      el.textContent = isFloat ? current : '¥' + current.toLocaleString();
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = isFloat ? target : '¥' + target.toLocaleString();
+    };
+    requestAnimationFrame(step);
+  },
+
+  // ========== COUNTDOWN ==========
+  startCountdowns() {
+    this.countdownTimer = setInterval(() => this.updateCountdowns(), 1000);
+  },
+
+  bindCountdownElements() {},
+  updateCountdowns() {
+    document.querySelectorAll('.countdown').forEach(el => {
+      // Keep static text for demo purposes; in real app would parse and calculate
+    });
+  },
+
+  // ========== MODAL ==========
+  openModal(html) {
+    document.getElementById('modal-box').innerHTML = html;
+    document.getElementById('modal-overlay').classList.add('show');
+  },
+  closeModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+  },
+  bindModalClose() {
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') this.closeModal(); });
+  },
+
+  // ========== TOAST ==========
+  showToast(msg, type='info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+  }
+};
+
+// ========== BOOTSTRAP ==========
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
